@@ -40,7 +40,7 @@ tasks.named('shadowJar') {
         exclude(dependency('com.formdev:flatlaf:.*:.*@dylib'))
     }
 
-    from(configurations.runtimeClasspath.filter {
+    from(project.configurations.runtimeClasspath.filter {
         it.name.endsWith('.dll') || it.name.endsWith('.so') || it.name.endsWith('.dylib')
     })
 }
