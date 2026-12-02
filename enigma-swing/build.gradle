@@ -3,6 +3,11 @@ plugins {
 	id 'com.gradleup.shadow'
 }
 
+configurations {
+	shaded
+	implementation.extendsFrom shaded
+}
+
 def flatLafNatives = [
 		"windows-arm64@dll",
 		"windows-x86@dll",
@@ -11,15 +16,15 @@ def flatLafNatives = [
 ]
 
 dependencies {
-	implementation project(':enigma')
-	implementation project(':enigma-server')
+	shaded project(':enigma')
+	shaded project(':enigma-server')
 
-	implementation 'net.sf.jopt-simple:jopt-simple:6.0-alpha-3'
-	implementation 'com.formdev:flatlaf:3.8'
-	implementation 'com.formdev:flatlaf-extras:3.8' // for SVG icons
-	implementation 'de.sciss:syntaxpane:1.3.0'
-	implementation 'com.github.lukeu:swing-dpi:0.10'
-	implementation 'org.drjekyll:fontchooser:2.5.2'
+	shaded 'net.sf.jopt-simple:jopt-simple:6.0-alpha-3'
+	shaded 'com.formdev:flatlaf:3.8'
+	shaded 'com.formdev:flatlaf-extras:3.8' // for SVG icons
+	shaded 'de.sciss:syntaxpane:1.3.0'
+	shaded 'com.github.lukeu:swing-dpi:0.10'
+	shaded 'org.drjekyll:fontchooser:2.5.2'
 
 	flatLafNatives.forEach {
 		implementation 'com.formdev:flatlaf:3.8:' + it
@@ -31,14 +36,10 @@ application {
 }
 
 jar.manifest.attributes 'Main-Class': application.mainClass.get()
-jar.manifest.attributes 'Enable-Native-Access': 'ALL_UNNAMED'
+jar.manifest.attributes 'Enable-Native-Access': 'ALL-UNNAMED'
 
 tasks.named('shadowJar') {
-    dependencies {
-        exclude(dependency('com.formdev:flatlaf:.*:.*@dll'))
-        exclude(dependency('com.formdev:flatlaf:.*:.*@so'))
-        exclude(dependency('com.formdev:flatlaf:.*:.*@dylib'))
-    }
+    configurations = [project.configurations.shaded]
 
     from(project.configurations.runtimeClasspath.filter {
         it.name.endsWith('.dll') || it.name.endsWith('.so') || it.name.endsWith('.dylib')
