@@ -31,3 +31,16 @@ application {
 }
 
 jar.manifest.attributes 'Main-Class': application.mainClass.get()
+jar.manifest.attributes 'Enable-Native-Access': 'ALL_UNNAMED'
+
+tasks.named('shadowJar') {
+    dependencies {
+        exclude(dependency('com.formdev:flatlaf:.*:.*@dll'))
+        exclude(dependency('com.formdev:flatlaf:.*:.*@so'))
+        exclude(dependency('com.formdev:flatlaf:.*:.*@dylib'))
+    }
+
+    from(configurations.runtimeClasspath.filter {
+        it.name.endsWith('.dll') || it.name.endsWith('.so') || it.name.endsWith('.dylib')
+    })
+}
